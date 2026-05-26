@@ -20,16 +20,6 @@ namespace newsys
 namespace
 {
 
-bool UseCenterPointBackend(const std::string& backend, const std::string& model_path)
-{
-    if (backend == "centerpoint")
-    {
-        return true;
-    }
-    return model_path.find("centerpoint") != std::string::npos ||
-        model_path.find("rpn_centerhead") != std::string::npos;
-}
-
 std::string ClassNameFromId(int id)
 {
     switch (id)
@@ -37,24 +27,6 @@ std::string ClassNameFromId(int id)
         case 0: return "car";
         case 1: return "pedestrian";
         case 2: return "cyclist";
-        default: return "unknown";
-    }
-}
-
-std::string CenterPointClassNameFromId(int id)
-{
-    switch (id)
-    {
-        case 0: return "car";
-        case 1: return "truck";
-        case 2: return "construction_vehicle";
-        case 3: return "bus";
-        case 4: return "trailer";
-        case 5: return "barrier";
-        case 6: return "motorcycle";
-        case 7: return "bicycle";
-        case 8: return "pedestrian";
-        case 9: return "traffic_cone";
         default: return "unknown";
     }
 }
@@ -167,14 +139,7 @@ bool LidarPerceptionActivity::OnConfigure()
         return false;
     }
 
-    if (UseCenterPointBackend(cfg_.inference_backend, cfg_.model_path))
-    {
-        if (!SetupCenterPoint())
-        {
-            return false;
-        }
-    }
-    else if (!SetupPointPillars())
+    if (!SetupPointPillars())
     {
         return false;
     }
@@ -250,9 +215,13 @@ bool LidarPerceptionActivity::LoadConfig()
     }
     cfg_.score_threshold = cfg.model().score_threshold();
     cfg_.max_points = cfg.model().max_points();
-    if (UseCenterPointBackend(cfg_.inference_backend, cfg_.model_path))
+    if (cfg_.inference_backend == "centerpoint" ||
+        cfg_.model_path.find("centerpoint") != std::string::npos ||
+        cfg_.model_path.find("rpn_centerhead") != std::string::npos)
     {
-        cfg_.inference_backend = "centerpoint";
+        std::cerr << "[lidar_perception] centerpoint backend is disabled in current build; "
+                     "please use pointpillars model/config\n";
+        return false;
     }
     return true;
 }
@@ -317,17 +286,6 @@ bool LidarPerceptionActivity::SetupPointPillars()
     runtime_cfg.max_points = cfg_.max_points;
     runtime_cfg.enable_timer = false;
     return pointpillars_.Init(runtime_cfg);
-}
-
-bool LidarPerceptionActivity::SetupCenterPoint()
-{
-    cfg_.inference_backend = "centerpoint";
-    CenterPointRuntimeConfig runtime_cfg;
-    runtime_cfg.model_path = cfg_.model_path;
-    runtime_cfg.score_threshold = cfg_.score_threshold;
-    runtime_cfg.max_points = cfg_.max_points;
-    runtime_cfg.enable_timer = false;
-    return centerpoint_.Init(runtime_cfg);
 }
 
 void LidarPerceptionActivity::OnSyncMessage(const CSyncSensorFrameData& message, const DdsMessageInfo& info, void*)
@@ -417,88 +375,43 @@ void LidarPerceptionActivity::OnSyncMessage(const CSyncSensorFrameData& message,
             }
 
             std::vector<pointpillar::lidar::BoundingBox> boxes;
-            if (cfg_.inference_backend == "centerpoint")
+            if (!pointpillars_.Infer(inference_points, inference_point_count, inference_point_dim, &boxes))
             {
-                std::vector<CenterPointBox> centerpoint_boxes;
-                if (!centerpoint_.Infer(inference_points, inference_point_count, inference_point_dim, &centerpoint_boxes))
-                {
-                    std::cerr << " infer_failed=1";
-                }
-                else
-                {
-                    const PointStats stats = ComputePointStats(inference_points, inference_point_count, inference_point_dim);
-                    const auto& filter_stats = centerpoint_.last_filter_stats();
-                    std::cout << " backend=centerpoint"
-                              << " boxes=" << centerpoint_boxes.size();
-                    if (stats.valid)
-                    {
-                        std::cout << " x=[" << stats.min_x << "," << stats.max_x << "]"
-                                  << " y=[" << stats.min_y << "," << stats.max_y << "]"
-                                  << " z=[" << stats.min_z << "," << stats.max_z << "]"
-                                  << " i=[" << stats.min_i << "," << stats.max_i << "]";
-                    }
-                    std::cout << " filtered={input=" << filter_stats.input_points
-                              << ",valid=" << filter_stats.valid_points
-                              << ",nan=" << filter_stats.dropped_nan
-                              << ",limit=" << filter_stats.dropped_limit
-                              << "}";
-                    if (!centerpoint_boxes.empty())
-                    {
-                        const auto& box0 = centerpoint_boxes.front();
-                        std::cout << " first_box={cls=" << box0.class_id
-                                  << ",score=" << box0.score
-                                  << ",x=" << box0.x
-                                  << ",y=" << box0.y
-                                  << ",z=" << box0.z
-                                  << ",w=" << box0.w
-                                  << ",l=" << box0.l
-                                  << ",h=" << box0.h
-                                  << ",yaw=" << box0.yaw
-                                  << "}";
-                    }
-                    PublishResult(message, centerpoint_boxes);
-                }
+                std::cerr << " infer_failed=1";
             }
             else
             {
-                if (!pointpillars_.Infer(inference_points, inference_point_count, inference_point_dim, &boxes))
+                const PointStats stats = ComputePointStats(inference_points, inference_point_count, inference_point_dim);
+                const auto& filter_stats = pointpillars_.last_filter_stats();
+                std::cout << " backend=pointpillars"
+                          << " boxes=" << boxes.size();
+                if (stats.valid)
                 {
-                    std::cerr << " infer_failed=1";
+                    std::cout << " x=[" << stats.min_x << "," << stats.max_x << "]"
+                              << " y=[" << stats.min_y << "," << stats.max_y << "]"
+                              << " z=[" << stats.min_z << "," << stats.max_z << "]"
+                              << " i=[" << stats.min_i << "," << stats.max_i << "]";
                 }
-                else
+                std::cout << " filtered={input=" << filter_stats.input_points
+                          << ",valid=" << filter_stats.valid_points
+                          << ",nan=" << filter_stats.dropped_nan
+                          << ",range=" << filter_stats.dropped_range
+                          << "}";
+                if (!boxes.empty())
                 {
-                    const PointStats stats = ComputePointStats(inference_points, inference_point_count, inference_point_dim);
-                    const auto& filter_stats = pointpillars_.last_filter_stats();
-                    std::cout << " backend=pointpillars"
-                              << " boxes=" << boxes.size();
-                    if (stats.valid)
-                    {
-                        std::cout << " x=[" << stats.min_x << "," << stats.max_x << "]"
-                                  << " y=[" << stats.min_y << "," << stats.max_y << "]"
-                                  << " z=[" << stats.min_z << "," << stats.max_z << "]"
-                                  << " i=[" << stats.min_i << "," << stats.max_i << "]";
-                    }
-                    std::cout << " filtered={input=" << filter_stats.input_points
-                              << ",valid=" << filter_stats.valid_points
-                              << ",nan=" << filter_stats.dropped_nan
-                              << ",range=" << filter_stats.dropped_range
+                    const auto& box0 = boxes.front();
+                    std::cout << " first_box={cls=" << box0.id
+                              << ",score=" << box0.score
+                              << ",x=" << box0.x
+                              << ",y=" << box0.y
+                              << ",z=" << box0.z
+                              << ",w=" << box0.w
+                              << ",l=" << box0.l
+                              << ",h=" << box0.h
+                              << ",yaw=" << box0.rt
                               << "}";
-                    if (!boxes.empty())
-                    {
-                        const auto& box0 = boxes.front();
-                        std::cout << " first_box={cls=" << box0.id
-                                  << ",score=" << box0.score
-                                  << ",x=" << box0.x
-                                  << ",y=" << box0.y
-                                  << ",z=" << box0.z
-                                  << ",w=" << box0.w
-                                  << ",l=" << box0.l
-                                  << ",h=" << box0.h
-                                  << ",yaw=" << box0.rt
-                                  << "}";
-                    }
-                    PublishResult(message, boxes);
                 }
+                PublishResult(message, boxes);
             }
         }
 
@@ -514,60 +427,6 @@ void LidarPerceptionActivity::OnSyncMessage(const CSyncSensorFrameData& message,
     }
 
     std::cout << "\n";
-}
-
-void LidarPerceptionActivity::PublishResult(const CSyncSensorFrameData& message,
-                                            const std::vector<CenterPointBox>& boxes)
-{
-    if (writer_ == nullptr)
-    {
-        return;
-    }
-
-    CAlgResult result;
-    result.eDataType(2);
-    result.eDataSourceType(2);
-    result.unFrameId(message.base_info().unFrameId());
-    result.lTimeStamp(message.base_info().lTimeStamp());
-    result.mapTimeStamp()[2] = result.lTimeStamp();
-
-    CFrameResult frame_result;
-    frame_result.eDataType(2);
-    frame_result.eDataSourceType(2);
-    frame_result.unFrameId(result.unFrameId());
-    frame_result.lTimeStamp(result.lTimeStamp());
-    frame_result.mapTimeStamp()[2] = frame_result.lTimeStamp();
-
-    auto& objects = frame_result.vecObjectResult();
-    objects.reserve(boxes.size());
-    for (const auto& box : boxes)
-    {
-        CObjectResult object;
-        object.strClass(CenterPointClassNameFromId(box.class_id));
-        object.ucSource(2);
-        object.x(box.x);
-        object.y(box.y);
-        object.z(box.z);
-        object.w(box.w);
-        object.l(box.l);
-        object.h(box.h);
-        object.yaw(box.yaw);
-        object.vx(0.0F);
-        object.vy(0.0F);
-        object.vz(0.0F);
-        object.confidence(box.score);
-        object.fusioned_confidence(box.score);
-        object.label(static_cast<uint8_t>(std::max(0, box.class_id)));
-        object.trackid(-1);
-        objects.push_back(std::move(object));
-    }
-
-    result.vecFrameResult().push_back(std::move(frame_result));
-    const int ret = writer_->SendMessage(&result);
-    if (ret != 0)
-    {
-        std::cerr << "[lidar_perception] failed to publish CAlgResult ret=" << ret << "\n";
-    }
 }
 
 void LidarPerceptionActivity::PublishResult(const CSyncSensorFrameData& message,
