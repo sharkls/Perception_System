@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package newsys.config;
+
+import "CommonConfig.proto";
+
+message VisionTopicConfig {
+  string camera_batch_subscribe_topic = 1;
+  string object_publish_topic = 2;
+  string camera_subscribe_topic = 3; // 兼容旧单帧配置，逐步废弃
+}
+
+message VisionModelConfig {
+  string detector_type = 1;   // "yolov11" / "yolov8" / "yolov5" / "rf_detr"
+  string model_root = 2;      // 模型与算法资源根目录
+  string model_path = 3;
+  uint32 batch_size = 4;
+  float score_threshold = 5;
+  uint32 num_classes = 6;     // 检测类别数量，0 表示由模型输出推断
+  uint32 input_size = 7;      // 输入尺寸，0 表示由模型输出推断
+}
+
+message VisionTrackingConfig {
+  bool enable_tracking = 1;       // 是否启用目标跟踪
+  string tracker_type = 2;        // 跟踪器类型，目前支持 bytetrack
+  uint32 tracker_buffer_size = 3; // 轨迹保留帧数
+  uint32 frame_rate = 4;          // 输入帧率
+  float track_high_thresh = 5;    // 高置信度阈值
+  float track_low_thresh = 6;     // 低置信度阈值
+  float match_thresh = 7;         // 关联阈值
+  float new_track_thresh = 8;      // 新轨迹激活阈值
+  uint32 class_history_len = 9;    // 类别平滑窗口
+}
+
+message VisionLocalBufferConfig {
+  bool enable_local_buffer = 1;
+  string registry_socket_path = 2;
+}
+
+message VisionPerceptionConfig {
+  DdsConfig dds = 1;
+  RuntimeConfig runtime = 2;
+  VisionTopicConfig topic = 3;
+  VisionModelConfig model = 4;
+  VisionTrackingConfig tracking = 5;
+  VisionLocalBufferConfig local_buffer = 6;
+}

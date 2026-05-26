@@ -1,0 +1,17 @@
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+    set(NS_PLATFORM "x86")
+    set(NS_PLATFORM_LIB_DIR "x86_64")
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
+    set(NS_PLATFORM "aarch64")
+    set(NS_PLATFORM_LIB_DIR "aarch64")
+else()
+    message(FATAL_ERROR "Unsupported architecture: ${CMAKE_SYSTEM_PROCESSOR}")
+endif()
+set(NS_ROOT_DIR ${CMAKE_CURRENT_LIST_DIR}/..)
+get_filename_component(NS_ROOT_DIR ${NS_ROOT_DIR} ABSOLUTE)
+
+set(NS_THIRDPARTY_ROOT ${NS_ROOT_DIR}/submodules/thirdparty)
+set(NS_FASTDDSSER_ROOT ${NS_ROOT_DIR}/submodules/fastddsser)
+set(NS_PROTOSER_ROOT ${NS_ROOT_DIR}/submodules/protoser)
+
+message(STATUS "New system platform: ${NS_PLATFORM}")

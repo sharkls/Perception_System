@@ -1,0 +1,214 @@
+/*******************************************************
+ 文件：CSyncSensorFrameData.idl
+ 作者：Codex
+ 描述：同步后的 camera/lidar/radar/imu 聚合数据结构
+ 说明：为适配当前 fastddsgen，这里采用单文件展开定义，避免多层 include 冲突
+ 版本：v1.1
+ 日期：2026-05-14
+ *******************************************************/
+
+#include "CDataBase.idl"
+
+struct CSyncBufferDescriptor
+{
+    octet                   eStorageMode;
+    octet                   eMemoryType;
+    octet                   ucPlaneCount;
+    octet                   ucReserved;
+
+    unsigned long           unDataBytes;
+    sequence<unsigned long> vecPlaneStride;
+    sequence<unsigned long> vecPlaneOffset;
+    sequence<unsigned long> vecPlaneBytesUsed;
+
+    long long               lBufferHandle;
+    string                  strBufferToken;
+    string                  strRegistrySocketPath;
+};
+
+struct CSyncSensorPoseData
+{
+    string                  strSensorName;
+    string                  strSensorFrameId;
+    sequence<double>        sensor2ego_translation;
+    sequence<double>        sensor2ego_rotation;
+    string                  calibrated_sensor_token;
+};
+
+struct CSyncEgoPoseData
+{
+    string                  strEgoFrameId;
+    sequence<double>        ego2global_translation;
+    sequence<double>        ego2global_rotation;
+    string                  ego_pose_token;
+};
+
+struct CSyncSensorTransformSet
+{
+    sequence<double>        sensor2ego_matrix;
+    sequence<double>        ego2global_matrix;
+    sequence<double>        sensor2global_matrix;
+    sequence<double>        global2sensor_matrix;
+};
+
+struct CSyncFieldDescriptor
+{
+    string                  name;
+    unsigned long           offset_bytes;
+    unsigned short          datatype;
+    unsigned short          count;
+};
+
+struct CSyncCameraCalibrationSetData
+{
+    sequence<octet>         vecCameraIds;
+    sequence<float>         sensor2img_matrices;
+    unsigned long           num_cameras;
+    unsigned long           matrix_size;
+};
+
+struct CSyncCameraFrameData
+{
+    CDataBase               base_info;
+    octet                   ucCameraId;
+    string                  strCameraName;
+    string                  strCameraFrameId;
+
+    unsigned short          usImageHeight;
+    unsigned short          usImageWidth;
+
+    octet                   ePixelFormat;
+    octet                   ucReserved0;
+    unsigned short          usReserved1;
+
+    CSyncBufferDescriptor   buffer;
+    sequence<octet>         vecImageBuf;
+};
+
+struct CSyncCameraBatchData
+{
+    CDataBase                   base_info;
+    unsigned long               unCameraCount;
+    sequence<CSyncCameraFrameData> vecCameraFrames;
+};
+
+struct CSyncLidarFrameData
+{
+    CDataBase               base_info;
+    string                  strLidarName;
+    string                  strLidarFrameId;
+    string                  strLidarType;
+    string                  strSensorIp;
+    string                  strHostIp;
+
+    octet                   ucPointDim;
+    octet                   ucHasRing;
+    octet                   ucHasTimestamp;
+    octet                   ucReserved;
+
+    unsigned long           unPointCount;
+    unsigned long           unPointStrideBytes;
+
+    CSyncBufferDescriptor   buffer;
+    sequence<CSyncFieldDescriptor> vecFields;
+    sequence<float>         vecPointsF32;
+    CSyncSensorPoseData     sensor_pose;
+    CSyncSensorTransformSet transform_set;
+};
+
+struct CSyncLidarBatchData
+{
+    CDataBase                   base_info;
+    unsigned long               unLidarCount;
+    sequence<CSyncLidarFrameData> vecLidarFrames;
+};
+
+struct CSyncRadarDetectionData
+{
+    CDataBase               base_info;
+    unsigned long           unDetectionId;
+    float                   x;
+    float                   y;
+    float                   z;
+    float                   vx;
+    float                   vy;
+    float                   vz;
+    float                   range;
+    float                   azimuth;
+    float                   elevation;
+    float                   rcs;
+    float                   snr;
+    float                   confidence;
+    octet                   ucDynamicProp;
+    octet                   ucObjectClass;
+    unsigned short          usReserved;
+};
+
+struct CSyncRadarFrameData
+{
+    CDataBase               base_info;
+    string                  strRadarName;
+    string                  strRadarFrameId;
+    string                  strRadarType;
+    string                  strSensorIp;
+    string                  strHostIp;
+
+    unsigned long           unDetectionCount;
+    sequence<CSyncRadarDetectionData> vecDetections;
+    CSyncSensorPoseData     sensor_pose;
+    CSyncSensorTransformSet transform_set;
+};
+
+struct CSyncRadarBatchData
+{
+    CDataBase                   base_info;
+    unsigned long               unRadarCount;
+    sequence<CSyncRadarFrameData> vecRadarFrames;
+};
+
+struct CSyncImuFrameData
+{
+    CDataBase               base_info;
+    string                  strImuName;
+    string                  strImuFrameId;
+
+    double                  orientation_w;
+    double                  orientation_x;
+    double                  orientation_y;
+    double                  orientation_z;
+
+    float                   linear_acceleration_x;
+    float                   linear_acceleration_y;
+    float                   linear_acceleration_z;
+
+    float                   angular_velocity_x;
+    float                   angular_velocity_y;
+    float                   angular_velocity_z;
+
+    float                   magnetic_field_x;
+    float                   magnetic_field_y;
+    float                   magnetic_field_z;
+    float                   temperature;
+};
+
+struct CSyncImuBatchData
+{
+    CDataBase                   base_info;
+    unsigned long               unImuCount;
+    sequence<CSyncImuFrameData> vecImuFrames;
+};
+
+struct CSyncSensorFrameData
+{
+    CDataBase                       base_info;
+    CSyncCameraBatchData            camera_batch;
+    CSyncLidarBatchData             lidar_batch;
+    CSyncRadarBatchData             radar_batch;
+    CSyncImuBatchData               imu_batch;
+
+    CSyncEgoPoseData                ego_pose;
+    CSyncCameraCalibrationSetData   calibration_data;
+
+    unsigned long                   unValidSensorMask;
+    string                          strSyncPolicy;
+};

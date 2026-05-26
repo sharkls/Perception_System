@@ -1,0 +1,103 @@
+syntax = "proto3";
+
+package newsys.config;
+
+import "CommonConfig.proto";
+
+message SensorHubTopicConfig {
+  string camera_publish_topic = 1;
+  string lidar_publish_topic = 2;
+  string radar_publish_topic = 3;
+  string ins_publish_topic = 4;
+  string publish_topic = 5; // 兼容旧单通道配置，逐步废弃
+  string camera_sync_publish_topic = 6;
+  string lidar_sync_publish_topic = 7;
+}
+
+message SensorHubCameraDeviceConfig {
+  string pixel_format = 1;    // "UYVY" / "YUYV" / "NV16" / "NV12"
+  string camera_type = 2;
+  string camera_name = 3;
+  string device = 4;
+  uint32 camera_id = 5;
+  uint32 width = 6;
+  uint32 height = 7;
+  uint32 buffer_count = 8;
+}
+
+message SensorHubV4l2Config {
+  bool enable_v4l2_config = 1;
+  bool enable_trigger_config = 2;
+  uint32 sensor_mode = 3;
+  uint32 trig_mode = 4;
+  string trig_pin = 5;
+  uint32 bypass_mode = 6;
+  uint32 io_mode = 7;
+}
+
+message SensorHubLocalBufferConfig {
+  bool enable_registry = 1;
+  string registry_socket_path = 2;
+  string token_prefix = 3;
+  uint32 sample_timeout_ms = 4;
+}
+
+message SensorHubCameraNodeConfig {
+  string publish_topic = 1;
+  string pixel_format = 2;     // "UYVY" / "YUYV" / "NV16" / "NV12"
+  string camera_type = 3;
+  string camera_name = 4;
+  string device = 5;
+  uint32 camera_id = 6;
+  uint32 width = 7;
+  uint32 height = 8;
+  uint32 buffer_count = 9;
+  bool enable_v4l2_config = 10;
+  bool enable_trigger_config = 11;
+  uint32 sensor_mode = 12;
+  uint32 trig_mode = 13;
+  string trig_pin = 14;
+  uint32 bypass_mode = 15;
+  uint32 io_mode = 16;
+  bool enable_registry = 17;
+  string registry_socket_path = 18;
+  string token_prefix = 19;
+  uint32 sample_timeout_ms = 20;
+}
+
+message SensorHubLidarNodeConfig {
+  bool enabled = 1;
+  string publish_topic = 2;
+  string lidar_type = 3;
+  string host_address = 4;
+  string sensor_address = 5;
+  uint32 msop_port = 6;
+  uint32 difop_port = 7;
+  uint32 imu_port = 8;
+  uint32 socket_recv_buf = 9;
+  bool use_lidar_clock = 10;
+  bool dense_points = 11;
+  bool ts_first_point = 12;
+  bool wait_for_difop = 13;
+  float min_distance = 14;
+  float max_distance = 15;
+  float start_angle = 16;
+  float end_angle = 17;
+  float split_angle = 18;
+  string frame_id = 19;
+  bool enable_registry = 20;
+  string registry_socket_path = 21;
+  string token_prefix = 22;
+  uint32 shared_buffer_count = 23;
+}
+
+message SensorHubConfig {
+  DdsConfig dds = 1;
+  RuntimeConfig runtime = 2;
+  SensorHubTopicConfig topic = 3;
+  SensorHubCameraDeviceConfig camera = 4;
+  SensorHubV4l2Config v4l2 = 5;
+  SensorHubLocalBufferConfig local_buffer = 6;
+  repeated SensorHubCameraNodeConfig cameras = 7;
+  SensorHubLidarNodeConfig lidar = 8;
+}

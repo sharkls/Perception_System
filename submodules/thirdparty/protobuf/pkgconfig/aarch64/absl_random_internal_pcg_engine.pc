@@ -1,0 +1,12 @@
+prefix=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf
+exec_prefix=${prefix}
+libdir=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf/lib
+includedir=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf/include
+
+Name: absl_random_internal_pcg_engine
+Description: Abseil random_internal_pcg_engine library
+URL: https://abseil.io/
+Version: 20240116
+Requires: absl_config = 20240116, absl_int128 = 20240116, absl_random_internal_fastmath = 20240116, absl_random_internal_iostream_state_saver = 20240116, absl_type_traits = 20240116
+Libs: -L${libdir}  
+Cflags: -I${includedir} -DNOMINMAX

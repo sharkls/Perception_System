@@ -1,0 +1,12 @@
+prefix=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf
+exec_prefix=${prefix}
+libdir=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf/lib
+includedir=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf/include
+
+Name: absl_debugging
+Description: Abseil debugging library
+URL: https://abseil.io/
+Version: 20240116
+Requires: absl_stacktrace = 20240116, absl_leak_check = 20240116
+Libs: -L${libdir}  
+Cflags: -I${includedir} -DNOMINMAX

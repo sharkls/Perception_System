@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package newsys.config;
+
+import "CommonConfig.proto";
+
+message LidarTopicConfig {
+  string lidar_subscribe_topic = 1;
+  string object_publish_topic = 2;
+}
+
+message LidarModelConfig {
+  string model_path = 1;
+  float score_threshold = 2;
+  uint32 max_points = 3;
+}
+
+message LidarLocalBufferConfig {
+  bool enable_local_buffer = 1;
+  string registry_socket_path = 2;
+}
+
+message LidarGroundFilterConfig {
+  bool enable_ground_removal = 1;
+  string method = 2;
+  bool verbose = 3;
+  bool enable_rnr = 4;
+  bool enable_rvpf = 5;
+  bool enable_tgr = 6;
+  uint32 num_iter = 7;
+  uint32 num_lpr = 8;
+  uint32 num_min_pts = 9;
+  float sensor_height = 10;
+  float th_seeds = 11;
+  float th_dist = 12;
+  float max_range = 13;
+  float min_range = 14;
+  float uprightness_thr = 15;
+  float adaptive_seed_selection_margin = 16;
+}
+
+message LidarPerceptionConfig {
+  DdsConfig dds = 1;
+  RuntimeConfig runtime = 2;
+  LidarTopicConfig topic = 3;
+  LidarModelConfig model = 4;
+  LidarLocalBufferConfig local_buffer = 5;
+  LidarGroundFilterConfig ground_filter = 6;
+}

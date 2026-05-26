@@ -1,0 +1,35 @@
+/*******************************************************
+ 文件：CCameraFrameData.idl
+ 作者：Codex
+ 描述：相机单帧与多相机批次数据结构
+ 版本：v1.0
+ 日期：2026-05-14
+ *******************************************************/
+
+#include "CDataBase.idl"
+#include "CSensorCommon.idl"
+
+struct CCameraFrameData
+{
+    CDataBase               base_info;             // 基础时间/标识信息
+    octet                   ucCameraId;            // 相机编号
+    string                  strCameraName;         // 相机名称
+    string                  strCameraFrameId;      // 相机坐标系名称
+
+    unsigned short          usImageHeight;         // 图像高度
+    unsigned short          usImageWidth;          // 图像宽度
+
+    octet                   ePixelFormat;          // 0未知 1UYVY 2YUYV 3NV16 4NV12 5RGB 6BGR
+    octet                   ucReserved0;
+    unsigned short          usReserved1;
+
+    CBufferDescriptor       buffer;                // 图像缓冲描述
+    sequence<octet>         vecImageBuf;           // inline 图像数据，仅 buffer.eStorageMode=0 时使用
+};
+
+struct CCameraBatchData
+{
+    CDataBase               base_info;             // 基础时间/标识信息
+    unsigned long           unCameraCount;         // 本批次相机数量
+    sequence<CCameraFrameData> vecCameraFrames;    // 本批次每一路相机数据
+};

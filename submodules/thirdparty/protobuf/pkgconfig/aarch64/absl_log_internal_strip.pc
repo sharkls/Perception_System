@@ -1,0 +1,12 @@
+prefix=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf
+exec_prefix=${prefix}
+libdir=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf/lib
+includedir=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf/include
+
+Name: absl_log_internal_strip
+Description: Abseil log_internal_strip library
+URL: https://abseil.io/
+Version: 20240116
+Requires: absl_log_internal_message = 20240116, absl_log_internal_nullstream = 20240116, absl_log_severity = 20240116
+Libs: -L${libdir}  
+Cflags: -I${includedir} -DNOMINMAX

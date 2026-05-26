@@ -1,0 +1,41 @@
+/*******************************************************
+ 文件：CImuFrameData.idl
+ 作者：Codex
+ 描述：IMU 单帧与批次数据结构
+ 版本：v1.0
+ 日期：2026-05-14
+ *******************************************************/
+
+#include "CDataBase.idl"
+
+struct CImuFrameData
+{
+    CDataBase               base_info;             // 基础时间/标识信息
+    string                  strImuName;            // IMU 名称
+    string                  strImuFrameId;         // IMU 坐标系名称
+
+    double                  orientation_w;         // 姿态四元数 w
+    double                  orientation_x;         // 姿态四元数 x
+    double                  orientation_y;         // 姿态四元数 y
+    double                  orientation_z;         // 姿态四元数 z
+
+    float                   linear_acceleration_x; // 线加速度 x
+    float                   linear_acceleration_y; // 线加速度 y
+    float                   linear_acceleration_z; // 线加速度 z
+
+    float                   angular_velocity_x;    // 角速度 x
+    float                   angular_velocity_y;    // 角速度 y
+    float                   angular_velocity_z;    // 角速度 z
+
+    float                   magnetic_field_x;      // 磁场 x
+    float                   magnetic_field_y;      // 磁场 y
+    float                   magnetic_field_z;      // 磁场 z
+    float                   temperature;           // 温度
+};
+
+struct CImuBatchData
+{
+    CDataBase               base_info;             // 基础时间/标识信息
+    unsigned long           unImuCount;            // 本批次 IMU 数量
+    sequence<CImuFrameData> vecImuFrames;          // 本批次每一路 IMU 数据
+};

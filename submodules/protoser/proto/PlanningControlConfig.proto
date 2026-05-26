@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package newsys.config;
+
+import "CommonConfig.proto";
+
+message PlanningControlConfig {
+  DdsConfig dds = 1;
+  RuntimeConfig runtime = 2;
+}

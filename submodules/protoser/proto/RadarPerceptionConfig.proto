@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package newsys.config;
+
+import "CommonConfig.proto";
+
+message RadarTopicConfig {
+  string radar_subscribe_topic = 1;
+  string object_publish_topic = 2;
+}
+
+message RadarPerceptionConfig {
+  DdsConfig dds = 1;
+  RuntimeConfig runtime = 2;
+  RadarTopicConfig topic = 3;
+}

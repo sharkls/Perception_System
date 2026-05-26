@@ -1,0 +1,11 @@
+prefix=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf
+exec_prefix=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf
+libdir=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf/lib
+includedir=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf/include
+
+Name: UTF8 Range
+Description: Google's UTF8 Library
+Version: 1.0
+Requires: absl_strings
+Libs: -L${libdir} -lutf8_validity -lutf8_range -lpthread
+Cflags: -I${includedir}

@@ -1,0 +1,73 @@
+/*******************************************************
+ 文件：CSensorCommon.idl
+ 作者：Codex
+ 描述：多传感器共享的公共结构定义
+ 版本：v1.0
+ 日期：2026-05-14
+ *******************************************************/
+
+#include "CDataBase.idl"
+
+// 通用外部缓冲描述
+struct CBufferDescriptor
+{
+    octet                   eStorageMode;          // 0=inline 1=external_handle
+    octet                   eMemoryType;           // 0=cpu 1=dmabuf 2=host_shm 3=device
+    octet                   ucPlaneCount;          // plane 数量，图像一般>=1，点云/雷达通常为0
+    octet                   ucReserved;
+
+    unsigned long           unDataBytes;           // 数据总字节数
+    sequence<unsigned long> vecPlaneStride;        // 每个 plane 的 stride
+    sequence<unsigned long> vecPlaneOffset;        // 每个 plane 的 offset
+    sequence<unsigned long> vecPlaneBytesUsed;     // 每个 plane 的有效字节数
+
+    long long               lBufferHandle;         // 外部缓冲句柄占位
+    string                  strBufferToken;        // 外部缓冲 token
+    string                  strRegistrySocketPath; // 本机共享缓冲注册路径
+};
+
+// 单个传感器的外参信息
+struct CSensorPoseData
+{
+    string                  strSensorName;         // 传感器名称
+    string                  strSensorFrameId;      // 传感器坐标系
+    sequence<double>        sensor2ego_translation;// sensor 到 ego 的平移 [x, y, z]
+    sequence<double>        sensor2ego_rotation;   // sensor 到 ego 的旋转 [w, x, y, z]
+    string                  calibrated_sensor_token; // 标定 token
+};
+
+// Ego pose 信息
+struct CEgoPoseData
+{
+    string                  strEgoFrameId;         // ego 坐标系名称
+    sequence<double>        ego2global_translation;// ego 到 global 的平移 [x, y, z]
+    sequence<double>        ego2global_rotation;   // ego 到 global 的旋转 [w, x, y, z]
+    string                  ego_pose_token;        // ego pose token
+};
+
+// 单传感器到全局坐标系的变换矩阵集合
+struct CSensorTransformSet
+{
+    sequence<double>        sensor2ego_matrix;     // sensor->ego 4x4
+    sequence<double>        ego2global_matrix;     // ego->global 4x4
+    sequence<double>        sensor2global_matrix;  // sensor->global 4x4
+    sequence<double>        global2sensor_matrix;  // global->sensor 4x4
+};
+
+// 点/目标字段描述
+struct CFieldDescriptor
+{
+    string                  name;                  // 字段名
+    unsigned long           offset_bytes;          // 字段偏移
+    unsigned short          datatype;              // 1=float32 2=uint8 3=uint16 4=float64 5=int32
+    unsigned short          count;                 // 元素个数
+};
+
+// 多相机标定集合
+struct CCameraCalibrationSetData
+{
+    sequence<octet>         vecCameraIds;          // 相机 ID 列表
+    sequence<float>         sensor2img_matrices;   // 每个相机 4x4 投影矩阵拼接
+    unsigned long           num_cameras;           // 相机数量
+    unsigned long           matrix_size;           // 单个矩阵元素数量，通常16
+};

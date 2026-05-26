@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package newsys.config;
+
+// DDS 中 TCP 传输角色配置
+message TcpTransportConfig {
+  string role = 1;        // "server" 或 "client"
+  string ip = 2;          // 服务端绑定 IP / 对外地址
+  uint32 listen_port = 3; // 服务端监听端口
+  string peer_ip = 4;     // 客户端对端 IP
+  uint32 peer_port = 5;   // 客户端对端端口
+}
+
+// Reader QoS 配置
+message ReaderQosConfig {
+  uint32 history_depth = 1;
+  uint32 max_samples = 2;
+  bool reliable = 3;
+  bool transient_local = 4;
+}
+
+// Writer QoS 配置
+message WriterQosConfig {
+  uint32 history_depth = 1;
+  uint32 max_samples = 2;
+  bool reliable = 3;
+  bool transient_local = 4;
+  bool async_publish = 5;
+}
+
+// 通用 DDS 配置
+message DdsConfig {
+  uint32 domain_id = 1;          // DDS Domain ID
+  string comm_type = 2;          // "default" / "udp" / "shm" / "tcp"
+  uint32 segment_size = 3;       // 共享内存 segment 大小
+  string white_list = 4;         // UDP 白名单网卡 IP
+  TcpTransportConfig tcp = 5;    // TCP 传输配置
+  ReaderQosConfig reader_qos = 6;
+  WriterQosConfig writer_qos = 7;
+}
+
+// 通用运行时配置
+// 已废弃：Activity 改为常驻运行，由外部生命周期管理退出
+message RuntimeConfig {
+  uint32 run_seconds = 1 [deprecated = true];
+}

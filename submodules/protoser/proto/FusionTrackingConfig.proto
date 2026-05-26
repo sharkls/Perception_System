@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package newsys.config;
+
+import "CommonConfig.proto";
+
+message FusionTrackingConfig {
+  DdsConfig dds = 1;
+  RuntimeConfig runtime = 2;
+  string object_subscribe_topic = 3; // 视觉目标结果订阅topic
+  string arranged_publish_topic = 4; // 整理后的融合输入发布topic
+  bool enable_publish = 5;           // 是否发布整理后的结果
+  uint32 min_confirm_hits = 6;       // 至少命中多少帧后才认为轨迹稳定
+  uint32 max_lost_frames = 7;        // 轨迹最大允许丢失帧数
+  bool sort_by_track_id = 8;         // 是否按 track_id 排序输出
+}

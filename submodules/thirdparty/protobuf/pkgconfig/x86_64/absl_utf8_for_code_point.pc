@@ -1,0 +1,12 @@
+prefix=/mnt/third/abseil
+exec_prefix=${prefix}
+libdir=/mnt/third/abseil/lib
+includedir=/mnt/third/abseil/include
+
+Name: absl_utf8_for_code_point
+Description: Abseil utf8_for_code_point library
+URL: https://abseil.io/
+Version: 20250127
+Requires: absl_config = 20250127
+Libs: -L${libdir}  -labsl_utf8_for_code_point 
+Cflags: -I${includedir} -DNOMINMAX

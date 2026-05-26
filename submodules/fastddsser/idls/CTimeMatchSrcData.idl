@@ -1,0 +1,124 @@
+/*******************************************************
+ 文件：CTimeMatchData.idl
+ 作者：sharkls
+ 描述：描述多模态时间同步后的数据结构（兼容保留，建议新业务改用 CSyncSensorFrameData.idl）
+ 版本：v1.0
+ 日期：2025-06-18
+ *******************************************************/
+
+#include "CDataBase.idl"
+
+// 单路视频结果结构体
+struct CVideoSrcData : CDataBase
+{
+    // 基础标识
+	octet 					ucCameraId;                 // 相机编号
+
+    // 图像尺寸
+	unsigned short 			usImageHeight;             // 图像高度
+	unsigned short 			usImageWidth;              // 图像宽度
+
+    // 图像存储方式：
+    // 0 - 内联图像字节（兼容旧流程）
+    // 1 - 外部共享缓冲区句柄/令牌（推荐 Jetson DMA-BUF / NvBufSurface 路径）
+	octet 					eStorageMode;              // 图像存储模式
+
+    // 像素格式：
+    // 0 - 未知
+    // 1 - UYVY
+    // 2 - YUYV
+    // 3 - NV16
+    // 4 - NV12
+    // 5 - RGB
+    // 6 - BGR
+	octet 					ePixelFormat;              // 图像像素格式
+
+    // 内存来源：
+    // 0 - 普通 CPU 内存
+    // 1 - Jetson DMA-BUF / NvBufSurface
+	octet 					eMemoryType;               // 图像内存类型
+
+    // 平面数量（packed 格式一般为 1，semi-planar 可能为 2）
+	octet 					ucPlaneCount;              // 图像平面数量
+
+    // 图像有效总字节数
+	unsigned long 			unDataBytes;               // 图像有效字节数
+
+    // 每个 plane 的 stride / offset / bytesused
+    sequence<unsigned long> vecPlaneStride;          // 每个平面的 stride
+    sequence<unsigned long> vecPlaneOffset;          // 每个平面的 offset
+    sequence<unsigned long> vecPlaneBytesUsed;       // 每个平面的有效字节数
+
+    // 外部缓冲区标识
+    // 注意：fd 不能跨进程/跨机器直接使用，这里只适合作为本机带外共享缓冲的描述信息
+	long long               lBufferHandle;            // 外部缓冲区句柄占位（如 dmabuf fd / 其他句柄）
+    string                  strBufferToken;          // 外部缓冲区令牌/注册表 key
+    string                  strRegistrySocketPath;   // 本机共享缓冲注册表路径
+
+    // 兼容字段：仅在 eStorageMode = 0 时使用
+	sequence<octet> 		vecImageBuf;               // 内联图像数据（会发生 CPU 拷贝）
+};
+
+// Ego pose信息结构体
+struct CEgoPoseInfo : CDataBase
+{
+    sequence<double>        ego2global_translation; // ego到global的平移 [x, y, z]
+    sequence<double>        ego2global_rotation;    // ego到global的旋转 [w, x, y, z] 四元数
+    string                  ego_pose_token;         // ego pose标识符
+};
+
+// 激光雷达到ego变换信息结构体
+struct CLidar2EgoInfo : CDataBase
+{
+    sequence<double>        lidar2ego_translation;  // 激光雷达到ego的平移 [x, y, z]
+    sequence<double>        lidar2ego_rotation;     // 激光雷达到ego的旋转 [w, x, y, z] 四元数
+    string                  calibrated_sensor_token; // 标定传感器标识符
+};
+
+// 变换矩阵信息结构体
+struct CTransformInfo : CDataBase
+{
+    sequence<double>        lidar2ego_matrix;       // 激光雷达到ego的4x4变换矩阵（16个元素）
+    sequence<double>        ego2global_matrix;      // ego到global的4x4变换矩阵（16个元素）
+    sequence<double>        lidar2global_matrix;    // 激光雷达到global的4x4变换矩阵（16个元素）
+    sequence<double>        global2lidar_matrix;    // global到激光雷达的4x4变换矩阵（16个元素）
+};
+
+// 点云数据结构体
+struct CLidarData : CDataBase
+{
+    unsigned long           num_points;             // 点云数量
+    sequence<float>         points;                 // 点云数据 [x, y, z, intensity, ring] * num_points
+};
+
+// 标定参数结构体
+struct CCalibrationData : CDataBase
+{
+    sequence<float>         lidar2img_matrices;     // 激光雷达到图像的变换矩阵 (6个相机 * 4x4矩阵 = 96个float)
+    unsigned long           num_cameras;            // 相机数量
+    unsigned long           matrix_size;            // 每个矩阵的大小（4x4=16）
+};
+
+// 测试数据源结构体
+struct CTestSrcData : CDataBase
+{
+    sequence<float>         expected_outputs;       // 期望输出数据
+    sequence<float>         preprocessed_imgs;      // 预处理后的图像数据，用于子模块验证
+    unsigned long           img_channels;           // 图像通道数
+    unsigned long           img_height;             // 图像高度
+    unsigned long           img_width;              // 图像宽度
+    string                  test_data_path;         // 测试数据路径
+    unsigned long           test_data_type;         // 测试数据类型
+};
+
+// 时间匹配好的多模态数据结构体
+struct CTimeMatchSrcData : CDataBase
+{   
+	sequence<CVideoSrcData>     vecVideoSrcData;        // 与时间匹配好的每一路相机数据
+	CEgoPoseInfo                ego_pose_info;          // Ego pose信息
+	CLidar2EgoInfo              lidar2ego_info;         // 激光雷达到ego变换信息
+	CTransformInfo              transform_info;         // 变换矩阵信息
+	CLidarData                  lidar_data;             // 激光雷达点云数据
+	CCalibrationData            calibration_data;       // 标定参数数据
+    CTestSrcData                test_data;              // 各子阶段期望数据
+};

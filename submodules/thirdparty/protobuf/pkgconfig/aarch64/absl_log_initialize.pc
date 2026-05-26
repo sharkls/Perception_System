@@ -1,0 +1,12 @@
+prefix=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf
+exec_prefix=${prefix}
+libdir=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf/lib
+includedir=/media/sharkls/nv1/Code/Lidar_AI_Solution/CUDA-BEVFusionv2/submodules/thirdparty/protobuf/include
+
+Name: absl_log_initialize
+Description: Abseil log_initialize library
+URL: https://abseil.io/
+Version: 20240116
+Requires: absl_config = 20240116, absl_log_globals = 20240116, absl_log_internal_globals = 20240116, absl_time = 20240116
+Libs: -L${libdir}  -labsl_log_initialize 
+Cflags: -I${includedir} -DNOMINMAX

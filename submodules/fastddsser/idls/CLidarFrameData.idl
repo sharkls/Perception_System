@@ -1,0 +1,41 @@
+/*******************************************************
+ 文件：CLidarFrameData.idl
+ 作者：Codex
+ 描述：激光雷达单帧与多雷达批次数据结构
+ 版本：v1.1
+ 日期：2026-05-14
+ *******************************************************/
+
+#include "CDataBase.idl"
+#include "CSensorCommon.idl"
+
+struct CLidarFrameData
+{
+    CDataBase               base_info;             // 基础时间/标识信息
+    string                  strLidarName;          // 雷达名称
+    string                  strLidarFrameId;       // 雷达坐标系名称
+    string                  strLidarType;          // 设备型号，例如 RSAIRY
+    string                  strSensorIp;           // 雷达设备 IP
+    string                  strHostIp;             // 接收设备 IP
+
+    octet                   ucPointDim;            // 内联点结构维度
+    octet                   ucHasRing;             // 是否包含 ring 字段
+    octet                   ucHasTimestamp;        // 是否包含每点时间戳
+    octet                   ucReserved;
+
+    unsigned long           unPointCount;          // 点数
+    unsigned long           unPointStrideBytes;    // 单点步长
+
+    CBufferDescriptor       buffer;                // 点云缓冲描述
+    sequence<CFieldDescriptor> vecFields;          // 点字段描述
+    sequence<float>         vecPointsF32;          // inline 点云数据，仅 buffer.eStorageMode=0 时使用
+    CSensorPoseData         sensor_pose;           // 雷达到 ego 的外参
+    CSensorTransformSet     transform_set;         // 常用坐标变换矩阵
+};
+
+struct CLidarBatchData
+{
+    CDataBase               base_info;             // 基础时间/标识信息
+    unsigned long           unLidarCount;          // 本批次雷达数量
+    sequence<CLidarFrameData> vecLidarFrames;      // 本批次每一路雷达数据
+};

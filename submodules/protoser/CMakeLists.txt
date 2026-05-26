@@ -1,0 +1,49 @@
+cmake_minimum_required(VERSION 3.16)
+
+project(protoser)
+
+file(GLOB PROTO_DEFINITION_FILES CONFIGURE_DEPENDS
+  ${CMAKE_CURRENT_SOURCE_DIR}/proto/*.proto
+)
+
+set(PROTO_GENERATE_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/proto/generate.sh)
+set(PROTO_GENERATED_SRCS)
+set(PROTO_GENERATED_HDRS)
+
+foreach(PROTO_FILE ${PROTO_DEFINITION_FILES})
+  get_filename_component(PROTO_NAME ${PROTO_FILE} NAME_WE)
+  list(APPEND PROTO_GENERATED_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/param/${PROTO_NAME}.pb.cc)
+  list(APPEND PROTO_GENERATED_HDRS ${CMAKE_CURRENT_SOURCE_DIR}/param/${PROTO_NAME}.pb.h)
+endforeach()
+
+add_custom_command(
+  OUTPUT ${PROTO_GENERATED_SRCS} ${PROTO_GENERATED_HDRS}
+  COMMAND ${PROTO_GENERATE_SCRIPT}
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/proto
+  DEPENDS ${PROTO_DEFINITION_FILES} ${PROTO_GENERATE_SCRIPT}
+  COMMENT "Generating protobuf sources for protoser"
+  VERBATIM
+)
+
+add_custom_target(protoser_generate DEPENDS ${PROTO_GENERATED_SRCS} ${PROTO_GENERATED_HDRS})
+
+add_library(${PROJECT_NAME} SHARED ${PROTO_GENERATED_SRCS})
+add_dependencies(${PROJECT_NAME} protoser_generate)
+
+set_target_properties(${PROJECT_NAME} PROPERTIES
+  LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}
+  RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}
+)
+
+target_include_directories(${PROJECT_NAME} PUBLIC
+  ${CMAKE_CURRENT_SOURCE_DIR}/param
+  ${NS_THIRDPARTY_ROOT}/protobuf/include
+)
+
+target_link_directories(${PROJECT_NAME} PUBLIC
+  ${NS_THIRDPARTY_ROOT}/protobuf/lib/${NS_PLATFORM_LIB_DIR}
+)
+
+target_link_libraries(${PROJECT_NAME} PUBLIC
+  thirdparty_protobuf
+)

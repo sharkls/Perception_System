@@ -1,0 +1,53 @@
+/*******************************************************
+ 文件：CRadarFrameData.idl
+ 作者：Codex
+ 描述：毫米波雷达单帧与多雷达批次数据结构
+ 版本：v1.0
+ 日期：2026-05-14
+ *******************************************************/
+
+#include "CDataBase.idl"
+#include "CSensorCommon.idl"
+
+struct CRadarDetectionData
+{
+    CDataBase               base_info;             // 基础时间/标识信息
+    unsigned long           unDetectionId;         // 检测目标 ID
+    float                   x;                     // 目标位置 x
+    float                   y;                     // 目标位置 y
+    float                   z;                     // 目标位置 z
+    float                   vx;                    // 速度 x
+    float                   vy;                    // 速度 y
+    float                   vz;                    // 速度 z
+    float                   range;                 // 距离
+    float                   azimuth;               // 方位角
+    float                   elevation;             // 俯仰角
+    float                   rcs;                   // 雷达反射截面积
+    float                   snr;                   // 信噪比
+    float                   confidence;            // 置信度
+    octet                   ucDynamicProp;         // 动态属性
+    octet                   ucObjectClass;         // 目标类别
+    unsigned short          usReserved;
+};
+
+struct CRadarFrameData
+{
+    CDataBase               base_info;             // 基础时间/标识信息
+    string                  strRadarName;          // 雷达名称
+    string                  strRadarFrameId;       // 雷达坐标系名称
+    string                  strRadarType;          // 雷达型号
+    string                  strSensorIp;           // 雷达设备 IP
+    string                  strHostIp;             // 接收设备 IP
+
+    unsigned long           unDetectionCount;      // 检测目标数
+    sequence<CRadarDetectionData> vecDetections;   // 检测目标列表
+    CSensorPoseData         sensor_pose;           // 雷达到 ego 的外参
+    CSensorTransformSet     transform_set;         // 常用坐标变换矩阵
+};
+
+struct CRadarBatchData
+{
+    CDataBase               base_info;             // 基础时间/标识信息
+    unsigned long           unRadarCount;          // 本批次毫米波数量
+    sequence<CRadarFrameData> vecRadarFrames;      // 本批次每一路毫米波数据
+};

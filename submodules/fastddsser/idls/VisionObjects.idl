@@ -1,0 +1,31 @@
+/*******************************************************
+ 文件：VisionObjects.idl
+ 作者：sharkls
+ 描述：视觉感知输出目标结构，携带 track_id 供下游融合跟踪使用
+ 版本：v2.0
+ 日期：2026-05-14
+ *******************************************************/
+
+struct CVisionObject {
+    long                    trackid;              // 跟踪ID
+    long                    classid;              // 类别ID
+    octet                   ucSource;             // 数据来源
+    octet                   label;                // 类别标签
+    float                   x;                    // 中心点X
+    float                   y;                    // 中心点Y
+    float                   w;                    // 宽
+    float                   h;                    // 高
+    float                   yaw;                  // 朝向角
+    float                   vx;                   // X方向速度
+    float                   vy;                   // Y方向速度
+    float                   confidence;           // 置信度
+    float                   fusioned_confidence;  // 融合后置信度
+};
+
+struct CVisionObjects {
+    unsigned long           unFrameId;            // 帧号
+    unsigned long long      lTimeStamp;           // 时间戳
+    octet                   ucCameraId;           // 相机ID
+    unsigned long           unObjectCount;        // 目标数量
+    sequence<CVisionObject> vecObjectResult;      // 本帧视觉目标结果
+};

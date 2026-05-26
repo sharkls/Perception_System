@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package newsys.config;
+
+import "CommonConfig.proto";
+
+message TimeSyncTopicConfig {
+  string camera_subscribe_topic = 1;     // 相机输入 topic
+  string sync_context_publish_topic = 2; // 同步上下文输出 topic
+  string sync_schema_subscribe_topic = 3; // 新同步 schema 输入 topic
+  string camera_sync_subscribe_topic = 4;
+  string lidar_sync_subscribe_topic = 5;
+  string radar_sync_subscribe_topic = 6;
+  string imu_sync_subscribe_topic = 7;
+}
+
+message TimeSyncPolicyConfig {
+  uint32 camera_queue_size = 1;          // 相机缓存深度
+  uint32 sync_window_ms = 2;             // 同步容忍时间窗，单位毫秒
+  uint32 lidar_queue_size = 3;
+  uint32 radar_queue_size = 4;
+  uint32 imu_queue_size = 5;
+}
+
+message TimeSyncConfig {
+  DdsConfig dds = 1;
+  RuntimeConfig runtime = 2;
+  TimeSyncTopicConfig topic = 3;
+  TimeSyncPolicyConfig sync_policy = 4;
+}
